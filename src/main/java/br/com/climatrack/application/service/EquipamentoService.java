@@ -4,6 +4,7 @@ import br.com.climatrack.application.port.in.CadastrarEquipamentoUseCase;
 import br.com.climatrack.application.port.in.ConsultarEquipamentosUseCase;
 import br.com.climatrack.application.port.out.ClienteRepositoryPort;
 import br.com.climatrack.application.port.out.EquipamentoRepositoryPort;
+import br.com.climatrack.application.port.out.ServicoRepositoryPort;
 import br.com.climatrack.domain.exception.NegocioException;
 import br.com.climatrack.domain.exception.RecursoNaoEncontradoException;
 import br.com.climatrack.domain.model.Equipamento;
@@ -21,11 +22,14 @@ public class EquipamentoService implements CadastrarEquipamentoUseCase, Consulta
 
     private final EquipamentoRepositoryPort equipamentos;
     private final ClienteRepositoryPort clientes;
+    private final ServicoRepositoryPort servicos;
     private final Clock clock;
 
-    public EquipamentoService(EquipamentoRepositoryPort equipamentos, ClienteRepositoryPort clientes, Clock clock) {
+    public EquipamentoService(EquipamentoRepositoryPort equipamentos, ClienteRepositoryPort clientes,
+                              ServicoRepositoryPort servicos, Clock clock) {
         this.equipamentos = equipamentos;
         this.clientes = clientes;
+        this.servicos = servicos;
         this.clock = clock;
     }
 
@@ -54,7 +58,7 @@ public class EquipamentoService implements CadastrarEquipamentoUseCase, Consulta
     public void excluir(Long equipamentoId, Long tecnicoId) {
         var equipamento = equipamentos.buscarPorIdETecnico(equipamentoId, tecnicoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Equipamento não encontrado."));
-        if (equipamento.getUltimaManutencao() != null) {
+        if (servicos.existePorEquipamento(equipamentoId)) {
             throw new NegocioException("Equipamento com histórico de serviços não pode ser excluído.");
         }
         equipamentos.remover(equipamento);

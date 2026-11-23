@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${titulo}, ~{::main})}">
+<body>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h1 class="h4 mb-1"
+                th:text="${equipamento != null ? 'Histórico do equipamento'
+                      : (cliente != null ? 'Histórico do cliente' : 'Histórico')}">
+                Histórico
+            </h1>
+            <p class="text-secondary mb-0 texto-pequeno" th:if="${equipamento != null}">
+                <span th:text="${equipamento.descricao()}">Split LG</span>
+                &middot;
+                <a th:href="@{/clientes/{id}(id=${equipamento.getCliente().getId()})}"
+                   th:text="${equipamento.getCliente().getNome()}">Maria</a>
+            </p>
+            <p class="text-secondary mb-0 texto-pequeno" th:if="${cliente != null and equipamento == null}"
+               th:text="${cliente.endereco}">Rua A</p>
+            <p class="text-secondary mb-0 texto-pequeno" th:if="${cliente == null and equipamento == null}">
+                Todos os serviços finalizados dos seus clientes.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:if="${cliente != null}" th:href="@{/clientes/{id}/historico(id=${cliente.id})}"
+               class="btn btn-sm btn-outline-secondary">Histórico do cliente</a>
+            <a th:if="${equipamento != null}"
+               th:href="@{/clientes/{id}(id=${equipamento.getCliente().getId()})}"
+               class="btn btn-sm btn-outline-secondary">Voltar ao cliente</a>
+        </div>
+    </div>
+
+    <div class="alert alert-secondary text-center" th:if="${#lists.isEmpty(servicos)}">
+        Nenhum serviço registrado ainda.
+    </div>
+
+    <div class="card mb-3" th:each="servico : ${servicos}">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                    <div class="fw-semibold">
+                        <a th:if="${cliente == null}" class="text-decoration-none"
+                           th:href="@{/clientes/{id}(id=${servico.getEquipamento().getCliente().getId()})}"
+                           th:text="${servico.getEquipamento().getCliente().getNome()}">Maria</a>
+                        <span th:if="${cliente != null}" th:text="${servico.getEquipamento().getCliente().getNome()}">Maria</span>
+                        <span class="text-secondary fw-normal">&middot;</span>
+                        <a th:if="${equipamento == null}" class="text-decoration-none"
+                           th:href="@{/equipamentos/{id}/historico(id=${servico.getEquipamento().getId()})}"
+                           th:text="${servico.getEquipamento().descricao()}">Split LG</a>
+                        <span th:if="${equipamento != null}" th:text="${servico.getEquipamento().descricao()}">Split LG</span>
+                    </div>
+                    <div class="text-secondary texto-pequeno">
+                        <span th:text="${#temporals.format(servico.getDataServico(), 'dd/MM/yyyy')}">01/01/2026</span>
+                        &middot;
+                        <span th:text="'R$ ' + ${#numbers.formatDecimal(servico.getValor(), 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                        &middot;
+                        <span th:text="${servico.quantidadeItensExecutados()} + '/' + ${#lists.size(servico.getItensChecklist())} + ' itens do checklist'">
+                            3/5 itens
+                        </span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="badge text-bg-success" th:if="${servico.garantiaVigenteEm(hoje)}"
+                          th:text="'Garantia vigente até ' + ${#temporals.format(servico.getGarantia().getFim(), 'dd/MM/yyyy')}">
+                        Garantia vigente
+                    </span>
+                    <span class="badge text-bg-secondary" th:unless="${servico.garantiaVigenteEm(hoje)}"
+                          th:text="'Garantia expirada em ' + ${#temporals.format(servico.getGarantia().getFim(), 'dd/MM/yyyy')}">
+                        Garantia expirada
+                    </span>
+                </div>
+            </div>
+
+            <p class="mb-2 mt-2" th:if="${servico.getObservacoes() != null}"
+               th:text="${servico.getObservacoes()}">Observações</p>
+
+            <details class="texto-pequeno">
+                <summary class="text-secondary">Checklist executado</summary>
+                <ul class="mb-0 mt-1">
+                    <li th:each="item : ${servico.getItensChecklist()}">
+                        <span th:text="${item.executado ? '✓' : '○'}"
+                              th:classappend="${item.executado} ? 'text-success' : 'text-secondary'">✓</span>
+                        <span th:text="${item.descricao}" th:classappend="${!item.executado} ? 'text-secondary'">
+                            Limpar filtros
+                        </span>
+                    </li>
+                </ul>
+            </details>
+        </div>
+    </div>
+</main>
+</body>
+</html>
