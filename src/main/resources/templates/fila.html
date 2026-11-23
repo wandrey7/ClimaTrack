@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Hoje', ~{::main})}">
+<body>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h1 class="h4 mb-1">Hoje</h1>
+            <p class="text-secondary mb-0 texto-pequeno">
+                Manutenções vencidas e a vencer, em ordem de urgência.
+            </p>
+        </div>
+        <form th:action="@{/hoje}" method="get" class="d-flex align-items-end gap-2">
+            <div>
+                <label for="dias" class="form-label mb-1 texto-pequeno">Janela (dias)</label>
+                <input type="number" class="form-control form-control-sm" id="dias" name="dias"
+                       th:value="${janela}" min="0" max="365" style="width: 6.5rem">
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Atualizar</button>
+        </form>
+    </div>
+
+    <div class="row g-2 mb-3">
+        <div class="col-sm-6">
+            <div class="card">
+                <div class="card-body py-2">
+                    <div class="text-secondary texto-pequeno">Vencidas</div>
+                    <div class="h4 mb-0 text-danger" th:text="${quantidadeVencidas}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="card">
+                <div class="card-body py-2">
+                    <div class="text-secondary texto-pequeno">A vencer nos próximos <span th:text="${janela}">15</span> dias</div>
+                    <div class="h4 mb-0" th:text="${quantidadeAVencer}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Equipamento</th>
+                    <th scope="col">Próxima manutenção</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col" class="text-end">Ação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${itens}">
+                    <td>
+                        <div class="fw-semibold" th:text="${item.equipamento().getCliente().getNome()}">Maria</div>
+                        <div class="text-secondary texto-pequeno" th:text="${item.equipamento().getCliente().getTelefone()}">
+                            (11) 99999-8888
+                        </div>
+                    </td>
+                    <td>
+                        <a th:href="@{/clientes/{id}(id=${item.equipamento().getCliente().getId()})}"
+                           class="text-decoration-none" th:text="${item.equipamento().descricao()}">
+                            Split LG
+                        </a>
+                        <div class="text-secondary texto-pequeno"
+                             th:text="${item.equipamento().getLocalInstalacao()}">Sala</div>
+                    </td>
+                    <td th:text="${#temporals.format(item.equipamento().proximaManutencao(), 'dd/MM/yyyy')}">
+                        01/01/2026
+                    </td>
+                    <td>
+                        <span class="badge badge-vencido" th:if="${item.vencido() and item.diasParaVencer() < 0}"
+                              th:text="'Atrasada há ' + ${-item.diasParaVencer()} + ' dias'">Atrasada</span>
+                        <span class="badge badge-vencido" th:if="${item.diasParaVencer() == 0}">Vence hoje</span>
+                        <span class="badge badge-a-vencer" th:if="${item.diasParaVencer() > 0}"
+                              th:text="'Faltam ' + ${item.diasParaVencer()} + ' dias'">Faltam</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="${item.linkWhatsapp()}" target="_blank" rel="noopener"
+                           class="btn btn-sm btn-success">Contatar</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(itens)}">
+                    <td colspan="5" class="text-center text-secondary py-5">
+                        Nenhuma manutenção vencida ou a vencer nesta janela. Tudo em dia! 🎉
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
