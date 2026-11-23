@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Clientes', ~{::main})}">
+<body>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h4 mb-0">Clientes</h1>
+            <p class="text-secondary mb-0 texto-pequeno">Sua carteira de clientes.</p>
+        </div>
+        <a th:href="@{/clientes/novo}" class="btn btn-primary">Novo cliente</a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Telefone / WhatsApp</th>
+                    <th scope="col">Endereço</th>
+                    <th scope="col" class="text-end">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="cliente : ${clientes}">
+                    <td>
+                        <a th:href="@{/clientes/{id}(id=${cliente.id})}"
+                           th:text="${cliente.nome}" class="fw-semibold text-decoration-none">Maria</a>
+                    </td>
+                    <td th:text="${cliente.telefone}">(11) 99999-8888</td>
+                    <td th:text="${cliente.endereco}">Rua A</td>
+                    <td class="text-end">
+                        <a th:href="@{/clientes/{id}(id=${cliente.id})}" class="btn btn-sm btn-outline-primary">
+                            Abrir
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(clientes)}">
+                    <td colspan="4" class="text-center text-secondary py-5">
+                        Nenhum cliente cadastrado ainda.
+                        <a th:href="@{/clientes/novo}">Cadastre o primeiro</a>.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

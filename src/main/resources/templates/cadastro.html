@@ -24,6 +24,10 @@
                 </div>
 
                 <form th:action="@{/cadastro}" th:object="${form}" method="post" novalidate>
+                    <div class="alert alert-danger py-2" th:if="${#fields.hasGlobalErrors()}">
+                        <div th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Erro</div>
+                    </div>
+
                     <div class="mb-3">
                         <label for="nome" class="form-label">Nome</label>
                         <input type="text" class="form-control" th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid'"

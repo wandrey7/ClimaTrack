@@ -31,6 +31,17 @@
     </div>
 </nav>
 
+<main class="container pt-3" th:if="${mensagemSucesso != null or mensagemErro != null}">
+    <div class="alert alert-success alert-dismissible fade show" th:if="${mensagemSucesso}" role="alert">
+        <span th:text="${mensagemSucesso}">OK</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" th:if="${mensagemErro}" role="alert">
+        <span th:text="${mensagemErro}">Erro</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+    </div>
+</main>
+
 <main class="container py-4" th:replace="${conteudo}"></main>
 
 <footer class="container py-4 text-center text-secondary small">

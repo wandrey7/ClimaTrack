@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${titulo}, ~{::main})}">
+<body>
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1 class="h4 mb-0" th:text="${equipamentoId == null} ? 'Novo equipamento' : 'Editar equipamento'">
+                        Novo equipamento
+                    </h1>
+                    <p class="text-secondary mb-0 texto-pequeno" th:text="'Cliente: ' + ${cliente.nome}">
+                        Cliente: Maria
+                    </p>
+                </div>
+                <a th:href="@{/clientes/{id}(id=${clienteId})}" class="btn btn-sm btn-outline-secondary">Voltar</a>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+
+                    <form method="post"
+                          th:action="${equipamentoId == null}
+                                ? @{/clientes/{id}/equipamentos(id=${clienteId})}
+                                : @{/equipamentos/{id}(id=${equipamentoId})}"
+                          th:object="${form}" novalidate>
+                    <div class="alert alert-danger py-2" th:if="${#fields.hasGlobalErrors()}">
+                        <div th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Erro</div>
+                    </div>
+
+
+                        <div class="mb-3" th:if="${equipamentoId == null}">
+                            <label for="tipo" class="form-label">Tipo</label>
+                            <select class="form-select"
+                                    th:classappend="${#fields.hasErrors('tipo')} ? 'is-invalid'"
+                                    id="tipo" th:field="*{tipo}" required>
+                                <option value="">Selecione…</option>
+                                <option th:each="tipo : ${tipos}" th:value="${tipo.name()}"
+                                        th:text="${tipo.descricao}">Split</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{tipo}">Erro</div>
+                        </div>
+                        <div class="mb-3" th:if="${equipamentoId != null}">
+                            <span class="form-label d-block">Tipo</span>
+                            <p class="form-control-plaintext mb-0" th:text="${tipoDescricao}">Split</p>
+                            <input type="hidden" th:field="*{tipo}">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="marca" class="form-label">Marca</label>
+                                <input type="text" class="form-control"
+                                       th:classappend="${#fields.hasErrors('marca')} ? 'is-invalid'"
+                                       id="marca" th:field="*{marca}" maxlength="80" required>
+                                <div class="invalid-feedback" th:errors="*{marca}">Erro</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="modelo" class="form-label">Modelo</label>
+                                <input type="text" class="form-control"
+                                       th:classappend="${#fields.hasErrors('modelo')} ? 'is-invalid'"
+                                       id="modelo" th:field="*{modelo}" maxlength="80" required>
+                                <div class="invalid-feedback" th:errors="*{modelo}">Erro</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="btus" class="form-label">Capacidade (BTUs)</label>
+                                <input type="number" class="form-control"
+                                       th:classappend="${#fields.hasErrors('btus')} ? 'is-invalid'"
+                                       id="btus" th:field="*{btus}" min="1" step="1">
+                                <div class="invalid-feedback" th:errors="*{btus}">Erro</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="localInstalacao" class="form-label">Local de instalação</label>
+                                <input type="text" class="form-control"
+                                       th:classappend="${#fields.hasErrors('localInstalacao')} ? 'is-invalid'"
+                                       id="localInstalacao" th:field="*{localInstalacao}" maxlength="120">
+                                <div class="invalid-feedback" th:errors="*{localInstalacao}">Erro</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="dataInstalacao" class="form-label">Data de instalação</label>
+                            <input type="date" class="form-control"
+                                   th:classappend="${#fields.hasErrors('dataInstalacao')} ? 'is-invalid'"
+                                   id="dataInstalacao" th:field="*{dataInstalacao}" required>
+                            <div class="form-text">Sem manutenção registrada, o ciclo começa nesta data.</div>
+                            <div class="invalid-feedback" th:errors="*{dataInstalacao}">Erro</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Salvar</button>
+                            <a th:href="@{/clientes/{id}(id=${clienteId})}" class="btn btn-outline-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

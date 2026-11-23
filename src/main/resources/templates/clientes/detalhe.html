@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${titulo}, ~{::main})}">
+<body>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h1 class="h4 mb-1" th:text="${cliente.nome}">Maria Souza</h1>
+            <p class="text-secondary mb-0 texto-pequeno">
+                <span th:text="${cliente.endereco}">Rua A</span>
+                &middot;
+                <a th:href="'https://wa.me/' + ${cliente.telefoneParaWhatsapp()}" target="_blank"
+                   rel="noopener" th:text="${cliente.telefone}">(11) 99999-8888</a>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/clientes/{id}/editar(id=${cliente.id})}" class="btn btn-outline-secondary btn-sm">
+                Editar cliente
+            </a>
+            <form th:action="@{/clientes/{id}/excluir(id=${cliente.id})}" method="post"
+                  onsubmit="return confirm('Excluir este cliente?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Excluir</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 mb-0">Equipamentos</h2>
+        <a th:href="@{/clientes/{id}/equipamentos/novo(id=${cliente.id})}" class="btn btn-primary btn-sm">
+            Novo equipamento
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th scope="col">Equipamento</th>
+                    <th scope="col">Local</th>
+                    <th scope="col">Próxima manutenção</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col" class="text-end">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="equipamento : ${equipamentos}">
+                    <td>
+                        <div class="fw-semibold" th:text="${equipamento.descricao()}">Split LG</div>
+                        <div class="text-secondary texto-pequeno" th:if="${equipamento.btus != null}"
+                             th:text="${equipamento.btus} + ' BTUs'">12000 BTUs</div>
+                    </td>
+                    <td th:text="${equipamento.localInstalacao != null ? equipamento.localInstalacao : '—'}">Sala</td>
+                    <td th:text="${#temporals.format(equipamento.proximaManutencao(), 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td>
+                        <span class="badge badge-vencido" th:if="${equipamento.estaVencido(hoje)}">Vencida</span>
+                        <span class="badge text-bg-success" th:unless="${equipamento.estaVencido(hoje)}">Em dia</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/equipamentos/{id}/editar(id=${equipamento.id})}"
+                           class="btn btn-sm btn-outline-secondary">Editar</a>
+                        <form th:action="@{/equipamentos/{id}/excluir(id=${equipamento.id})}" method="post"
+                              class="d-inline" onsubmit="return confirm('Excluir este equipamento?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(equipamentos)}">
+                    <td colspan="5" class="text-center text-secondary py-5">
+                        Nenhum equipamento cadastrado para este cliente.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
