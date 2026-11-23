@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: climatrack-postgres
+    environment:
+      POSTGRES_DB: climatrack
+      POSTGRES_USER: climatrack
+      POSTGRES_PASSWORD: climatrack
+    ports:
+      # POSTGRES_PORT permite subir em outra porta se a 5432 já estiver em uso
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - climatrack-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U climatrack -d climatrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  climatrack-pgdata:

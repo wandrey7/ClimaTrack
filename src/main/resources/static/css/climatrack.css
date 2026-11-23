@@ -1,0 +1,28 @@
+:root {
+    --climatrack-azul: #0b5e8a;
+}
+
+.navbar.bg-primary {
+    background-color: var(--climatrack-azul) !important;
+}
+
+.card {
+    border: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.badge-vencido {
+    background-color: #dc3545;
+}
+
+.badge-a-vencer {
+    background-color: #f0ad4e;
+}
+
+.texto-pequeno {
+    font-size: .875rem;
+}
