@@ -36,11 +36,12 @@ Acesse <http://localhost:8080> e entre com o usuário de demonstração:
 |--------|-------|
 | `tecnico@climatrack.com` | `climatrack123` |
 
-Se a porta 5432 já estiver ocupada na sua máquina, suba o Postgres em outra porta:
+O Postgres é exposto na porta **5433** do host por padrão, para não conflitar com outros Postgres
+locais (a 5432 é a convenção, mas costuma estar ocupada). Se quiser usar a 5432:
 
 ```bash
-POSTGRES_PORT=5433 docker compose up -d
-POSTGRES_PORT=5433 ./mvnw spring-boot:run
+POSTGRES_PORT=5432 docker compose up -d
+POSTGRES_PORT=5432 ./mvnw spring-boot:run
 ```
 
 O primeiro start com o banco vazio executa as migrations do Flyway e o **seed de demonstração**
