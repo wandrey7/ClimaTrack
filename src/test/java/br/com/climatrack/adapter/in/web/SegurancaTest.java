@@ -116,6 +116,13 @@ class SegurancaTest {
     }
 
     @Test
+    void paginaDeCadastroAbreSemLogin() throws Exception {
+        mvc.perform(get("/cadastro"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Criar conta")));
+    }
+
+    @Test
     void rotasExigemLogin() throws Exception {
         mvc.perform(get("/hoje"))
                 .andExpect(status().is3xxRedirection())

@@ -183,17 +183,67 @@ src/main/java/br/com/climatrack
 
 ## Onde cada pilar de POO aparece
 
-- **Abstração** — `domain/model/Equipamento.java` é abstrata e define `periodicidade()` e
-  `checklist()`; todo o resto do sistema (services, controllers, telas) trabalha com `Equipamento`.
-- **Herança** — `Split`, `Cassete` e `PisoTeto` estendem `Equipamento`, sobrescrevem periodicidade e
-  checklist e são mapeadas com `@Inheritance(SINGLE_TABLE)` + `@DiscriminatorColumn`. Não há atributos
-  específicos porque nenhum tipo precisou deles.
-- **Polimorfismo** — a fila, o histórico e a execução de serviço chamam `periodicidade()` e
-  `checklist()` sem saber o tipo concreto. Não existe `instanceof`/`switch` por tipo em `application`
-  nem em `adapter`; até a criação do equipamento é feita por `TipoEquipamento` (enum com fábrica).
-- **Encapsulamento** — `proximaManutencao()`, `estaVencido(hoje)` e `diasParaVencer(hoje)` vivem na
-  entidade e recebem a data por parâmetro (testáveis). A garantia (`Garantia`) também é domínio, com
-  `vigenteEm(hoje)`. Controllers e templates não fazem cálculo de negócio.
+A regra que guia o domínio: **o que muda por tipo de equipamento fica dentro do tipo; o resto do
+sistema conversa só com `Equipamento`**. Cada pilar sustenta uma parte dessa regra.
+
+### Abstração — um contrato para três tipos
+
+`Equipamento` (`domain/model/Equipamento.java`) é abstrata e declara o que todo equipamento sabe
+responder:
+
+```java
+public abstract Period periodicidade();
+public abstract List<ItemChecklist> checklist();
+public abstract TipoEquipamento tipo();
+```
+
+Services, controllers e templates trabalham com `Equipamento`; nenhum código de produção fora de
+`domain` importa `Split`, `Cassete` ou `PisoTeto` para tratar um equipamento. Trocar a regra de um
+tipo não muda assinatura nenhuma fora do domínio.
+
+### Herança — o que é comum fica na base
+
+`Split`, `Cassete` e `PisoTeto` estendem `Equipamento` e sobrescrevem apenas o que muda: o intervalo
+(`Period.ofMonths(6/4/3)`) e a lista de verificação. Tudo o que é igual — marca, modelo, BTUs, local,
+datas, cliente e a validação de manutenção — fica na classe base, escrito uma vez só.
+
+As três são persistidas na mesma tabela (`@Inheritance(SINGLE_TABLE)` + `@DiscriminatorColumn`), e a
+coluna `tipo_equipamento` guarda `SPLIT`, `CASSETE` ou `PISO_TETO`. Como nenhum tipo tem atributo
+próprio, tabelas separadas só criariam joins sem benefício.
+
+### Polimorfismo — quem chama não pergunta o tipo
+
+Não existe `instanceof`/`switch` por tipo em `application` nem em `adapter`: a chamada é sempre na
+abstração, e o Java executa a implementação do objeto real.
+
+- **Fila:** `FilaContatoService` chama `equipamento.diasParaVencer(hoje)` e `estaVencido(hoje)`.
+  Esses métodos vivem em `Equipamento` e chegam a `periodicidade()` via `proximaManutencao()`. A fila
+  não sabe (nem precisa saber) que um Split vence em 6 meses e um Piso-teto em 3.
+- **Execução:** `Servico.registrar(...)` chama `equipamento.checklist()` para copiar o checklist do
+  tipo para o serviço, marcando o que foi executado. `ServicoController` usa o mesmo método para
+  montar o formulário.
+- **Histórico:** não recalcula nada em tempo de leitura — mostra o snapshot gravado em
+  `Servico.itensChecklist` no momento da execução. Assim, o que foi feito continua registrado mesmo
+  se o checklist do tipo mudar depois.
+- **Criação:** `TipoEquipamento.doCodigo(codigo).novoEquipamento()` devolve a subclasse certa (o enum
+  guarda um `Supplier<Equipamento>`), então `EquipamentoService` também não tem `if` por tipo.
+
+### Encapsulamento — o dado e a regra andam juntos
+
+As entidades não expõem setters públicos: o estado só muda por métodos que validam a regra.
+
+- `Cliente.atualizarDados(...)` valida nome/telefone e normaliza os textos; `adicionarEquipamento`
+  mantém os dois lados da relação consistentes (`vincularCliente` é package-private, visível só no
+  domínio).
+- `Equipamento.atualizarDados(...)` recusa instalação no futuro ou posterior à última manutenção;
+  `registrarManutencao(...)` recusa data anterior à instalação.
+- `Garantia` é um objeto de valor (`@Embeddable`): nasce por `aPartirDe(data, dias)` e responde
+  `vigenteEm(hoje)`; ninguém altera `inicio`/`fim` de fora.
+- `ItemChecklist.comExecucao(...)` devolve uma nova instância em vez de alterar a existente, então o
+  template do checklist do equipamento não é contaminado pelo serviço recém-registrado.
+
+O resultado prático: controller e template só orquestram e exibem; cálculo de vencimento, garantia e
+validação ficam no domínio, testáveis sem Spring.
 
 ## Decisões de arquitetura
 

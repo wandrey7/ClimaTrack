@@ -19,10 +19,6 @@
             <div class="card-body p-4">
                 <h2 class="h5 mb-3">Criar conta</h2>
 
-                <div class="alert alert-danger py-2" th:if="${#fields.hasGlobalErrors()}">
-                    <div th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Erro</div>
-                </div>
-
                 <form th:action="@{/cadastro}" th:object="${form}" method="post" novalidate>
                     <div class="alert alert-danger py-2" th:if="${#fields.hasGlobalErrors()}">
                         <div th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Erro</div>

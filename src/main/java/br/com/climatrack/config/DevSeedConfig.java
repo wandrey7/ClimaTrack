@@ -1,5 +1,16 @@
 package br.com.climatrack.config;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Set;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+
 import br.com.climatrack.application.port.in.CadastrarTecnicoUseCase;
 import br.com.climatrack.application.port.out.ClienteRepositoryPort;
 import br.com.climatrack.application.port.out.ServicoRepositoryPort;
@@ -8,16 +19,6 @@ import br.com.climatrack.domain.model.Cliente;
 import br.com.climatrack.domain.model.Equipamento;
 import br.com.climatrack.domain.model.Servico;
 import br.com.climatrack.domain.model.TipoEquipamento;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
-
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.util.Set;
 
 /**
  * Seed de desenvolvimento: tecnico tecnico@climatrack.com (senha climatrack123)
